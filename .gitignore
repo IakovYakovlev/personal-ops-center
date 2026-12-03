@@ -2,14 +2,21 @@
 # Personal Ops Center - Unified Monorepo Ignore
 # ==========================================
 
-# --- [ Secrets and Environment ] ---
-# Ignore ALL .env files in any directory
+# --- [ Secrets and Local Configuration ] ---
+# Keep only sanitized environment templates in Git.
 **/.env
-**/.env.local
-**/.env.*.local
-**/.editorconfig
-**/appsettings.Production.json
-**/appsettings.Development.json
+**/.env.*
+!**/.env.example
+!**/.env.sample
+!**/.env.Example
+
+# Local ASP.NET Core settings may contain credentials.
+**/appsettings*.json
+!**/appsettings.example.json
+
+# Local secret files.
+**/secrets*.json
+**/*.secrets.*
 
 # --- [ Frontend & Node.js (Next.js, NestJS) ] ---
 **/node_modules/
