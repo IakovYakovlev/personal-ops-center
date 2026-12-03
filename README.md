@@ -31,30 +31,22 @@
 Frontend на Next.js будет взаимодействовать с **одним приложением ASP.NET Core 10**. Это один развертываемый backend, а не набор микросервисов. Сервисы внутри приложения — обычные классы с бизнес-логикой.
 
 ```text
-backend/                         # Один проект ASP.NET Core (планируется)
-  Controllers/                   # HTTP-контроллеры
-    AuthController.cs
-    WarehouseController.cs
-    OperationsController.cs
-    DocumentsController.cs
-  Services/                      # Сервисы сгруппированы по функциям
-    Auth/
-      AuthService.cs
-      Dtos/
-      Interfaces/                # Добавлять при необходимости
-    Warehouse/
-      WarehouseService.cs
-      Dtos/
-    Operations/
-      OperationsService.cs
-      Dtos/
-    Documents/
-      DocumentsService.cs
-      Dtos/
-  Data/                          # EF Core, конфигурация и миграции
+backend/
+  PersonalOpsCenter.sln
+  src/
+    PersonalOpsCenter.Api/
+      Controllers/
+      Services/
+        Auth/
+        Warehouse/
+        Operations/
+        Documents/
+      Data/
+  tests/
+    PersonalOpsCenter.Api.Tests/ # xUnit + integration tests
 ```
 
-Контроллеры отвечают за HTTP-запросы и ответы, а сервисы — за прикладную логику. Интерфейсы и дополнительные уровни добавляются, когда для них появляется практическая причина. Отчеты на первом этапе могут быть запросами/представлениями для Dashboard, а не отдельным сервисом.
+Каркас solution и проектов уже создан. Контроллеры будут отвечать за HTTP-запросы и ответы, а сервисы — за прикладную логику. Интерфейсы и дополнительные уровни добавляются, когда для них появляется практическая причина. Отчеты на первом этапе могут быть запросами для Dashboard, а не отдельным сервисом.
 
 ### Технологии
 
@@ -67,12 +59,13 @@ backend/                         # Один проект ASP.NET Core (план�
 
 ## 📌 Статус проекта
 
-Репозиторий пока содержит frontend и три существующих NestJS-приложения. Целевой backend на .NET еще не создан; перенос будет выполняться поэтапно, чтобы не путать существующие функции с запланированными.
+Репозиторий содержит frontend, три существующих NestJS-приложения и начальный каркас нового .NET backend. В ASP.NET Core API пока есть только health endpoint; складская логика, авторизация и подключение к базе данных еще не реализованы. Перенос будет выполняться поэтапно, чтобы не путать существующие функции с запланированными.
 
 Сейчас:
 
 - в репозитории есть `identity-service`, `doc-intelligence` и `neural-assistant`;
 - существующие авторизация и обработка документов остаются частью текущей реализации;
+- создано solution с ASP.NET Core API и отдельным xUnit-проектом; добавлен интеграционный тест health endpoint;
 - основной предметный сценарий нового продукта — складские операции — предстоит спроектировать и реализовать;
 - продуктовый MVP и основные этапы перехода от текущих NestJS-сервисов к .NET описаны в [ROADMAP.md](ROADMAP.md).
 
@@ -81,6 +74,10 @@ backend/                         # Один проект ASP.NET Core (план�
 ```text
 personal-ops-center/
   frontend/                    # Next.js
+  backend/
+    PersonalOpsCenter.sln
+    src/PersonalOpsCenter.Api/
+    tests/PersonalOpsCenter.Api.Tests/
   services/                    # Существующие приложения NestJS
     identity-service/
     doc-intelligence/
@@ -100,9 +97,26 @@ personal-ops-center/
 
 Это адреса существующих приложений; они могут измениться после перехода на единый .NET backend.
 
-## 🚀 Текущий запуск
+## 🚀 Запуск .NET backend и тестов
 
-Ниже — запуск существующей авторизации на NestJS и frontend, а не будущего .NET backend. Нужны Node.js, PostgreSQL и настройки окружения. Заполни `.env` по `.env.Example` в папке identity-service, а frontend — по `frontend/.env.example`.
+Каркас API запускается независимо от NestJS и пока не подключен к PostgreSQL:
+
+```bash
+cd backend
+dotnet run --project src/PersonalOpsCenter.Api
+```
+
+Проверить health endpoint можно по адресу `/api/health` на URL, который напечатает `dotnet run`.
+
+Запустить сборку и xUnit/integration tests:
+
+```bash
+dotnet test PersonalOpsCenter.sln
+```
+
+## 🚀 Запуск существующего frontend и NestJS
+
+Ниже — запуск текущей авторизации на NestJS и frontend. Нужны Node.js, PostgreSQL и настройки окружения. Заполни `.env` по `.env.Example` в папке identity-service, а frontend — по `frontend/.env.example`.
 
 1. В первом терминале запусти Identity Service:
 

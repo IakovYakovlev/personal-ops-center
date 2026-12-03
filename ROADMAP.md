@@ -19,7 +19,9 @@
 - [x] Существует NestJS Identity Service с JWT-авторизацией.
 - [x] Существует NestJS Doc Intelligence с фоновой обработкой документов.
 - [x] В репозитории есть NestJS `neural-assistant`; его готовность и необходимость переноса еще нужно оценить.
-- [ ] Целевой .NET backend пока не создан.
+- [x] Создано solution с ASP.NET Core API, папками `Controllers/`, `Services/` и `Data/`.
+- [x] Создан xUnit-проект; интеграционный тест проверяет health endpoint API.
+- [ ] Подключение .NET backend к PostgreSQL и реализация складской логики еще не начаты.
 - [ ] Основной сценарий складских операций пока не реализован.
 
 Отмеченные выполненными пункты относятся к существующей реализации, а не к будущему .NET backend. Структура и продуктовый замысел описаны в [README.md](README.md).
@@ -38,12 +40,13 @@
 
 ### Этап 2. Создать основу единого backend
 
-- [ ] Создать один проект ASP.NET Core 10 и подключить его к решению репозитория.
+- [x] Создать solution и один проект ASP.NET Core 10 в `backend/src/PersonalOpsCenter.Api`.
 - [ ] Настроить конфигурацию, PostgreSQL, EF Core, миграции и локальный запуск.
-- [ ] Подготовить структуру `Controllers/`, `Services/Auth/`, `Services/Warehouse/`, `Services/Operations/` и `Services/Documents/`.
+- [x] Подготовить структуру `Controllers/`, `Services/Auth/`, `Services/Warehouse/`, `Services/Operations/` и `Services/Documents/`.
+- [x] Создать отдельный проект `backend/tests/PersonalOpsCenter.Api.Tests` на xUnit и проверить API integration test.
 - [ ] Реализовать базовые проверки запросов, единый формат ошибок, логирование и OpenAPI.
 - [ ] Перенести или реализовать авторизацию и роли; до миграции определить, нужно ли сохранять текущие учетные записи, пароли и сессии.
-- [ ] Покрыть основные сценарии backend тестами и подключить к нему frontend.
+- [ ] Покрыть складские сценарии backend тестами и подключить к нему frontend.
 
 **Результат этапа:** приложение запускается как единый backend, frontend может безопасно обращаться к защищенным API.
 
