@@ -32,15 +32,16 @@ export class ChatMediatorService {
       content: message,
     };
 
+    // Записываем сообщение пользователя в базу данных
     await this.chatService.createForChatList(userId, dataFromUser);
 
     // получить embedding
     const embedding: number[] = await this.embeddingService.createEmbedding(message);
 
-    // Получается, что я получаю не документ Id, а ChatListId. Нужно будет потом сделать запрос к базе данных, чтобы получить DocumentId по ChatListId. Но для начала я могу просто передавать DocumentId напрямую в метод sendMessage.
-    const documentId: string = await this.getDocumentIdByChatListId(chatListId); // Здесь нужно будет заменить на реальный DocumentId, полученный из базы данных по ChatListId.
+    // Получаем DocumentId по ChatListId
+    const documentId: string = await this.getDocumentIdByChatListId(chatListId);
 
-    // retrieval
+    // Найти релевантные чанки
     const relevantChunks: RetrievedChunk[] =
       await this.dockIntelligenceClientService.findRelevantChunks(
         embedding,
@@ -48,21 +49,21 @@ export class ChatMediatorService {
         authorizationHeader,
       );
 
-    // собрать prompt
+    // Собираем prompt для LLM
     const buildPromptInput: BuildPromptInput = {
       message,
       relevantChunks,
     };
     const prompt: string = this.promptBuilderService.buildPrompt(buildPromptInput);
 
-    // вызвать LLM
+    // Отправляем в LLM и получаем ответ
     const llmResponse: string = await this.llmService.request(prompt);
 
-    // сохранить ответ
+    // Сохраняем ответ LLM в базу данных
     const dataFromAssistant: CreateChatDto = { chatListId, content: llmResponse };
     await this.chatService.createForChatList(userId, dataFromAssistant);
 
-    // вернуть все сообщения для данного ChatListId
+    // Возвращаем все сообщения для данного ChatListId
     return await this.chatService.findAllForChatList(userId, chatListId);
   }
 
