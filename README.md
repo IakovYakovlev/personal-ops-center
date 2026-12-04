@@ -59,13 +59,13 @@ backend/
 
 ## 📌 Статус проекта
 
-Репозиторий содержит frontend, три существующих NestJS-приложения и начальный каркас нового .NET backend. В ASP.NET Core API пока есть только health endpoint; складская логика, авторизация и подключение к базе данных еще не реализованы. Перенос будет выполняться поэтапно, чтобы не путать существующие функции с запланированными.
+Репозиторий содержит frontend, три существующих NestJS-приложения и новый ASP.NET Core backend. В .NET API реализованы health endpoint и создание гостевой сессии с JWT; сессии хранятся в PostgreSQL, а миграция и очистка истёкших сессий входят в backend. Складская логика будет добавляться отдельными задачами.
 
 Сейчас:
 
 - в репозитории есть `identity-service`, `doc-intelligence` и `neural-assistant`;
 - существующие авторизация и обработка документов остаются частью текущей реализации;
-- создано solution с ASP.NET Core API и отдельным xUnit-проектом; добавлен интеграционный тест health endpoint;
+- создано solution с ASP.NET Core API и отдельным xUnit-проектом; реализованы health endpoint, гостевой вход и инфраструктура сессий;
 - основной предметный сценарий нового продукта — складские операции — предстоит спроектировать и реализовать;
 - продуктовый MVP и основные этапы перехода от текущих NestJS-сервисов к .NET описаны в [ROADMAP.md](ROADMAP.md).
 
@@ -99,16 +99,23 @@ personal-ops-center/
 
 ## 🚀 Запуск .NET backend и тестов
 
-Каркас API запускается независимо от NestJS и пока не подключен к PostgreSQL:
+Для локального запуска нужны PostgreSQL и .NET 10 SDK. В PowerShell из папки `backend` создай `.env` на основе примера:
+
+```powershell
+cd backend
+Copy-Item .env.example .env
+```
+
+Замени `CHANGE_ME` в `.env`: укажи действительный PostgreSQL connection string и JWT signing key длиной не менее 32 байт. Затем примени миграцию и запусти API:
 
 ```bash
-cd backend
+dotnet ef database update --project src/PersonalOpsCenter.Api --startup-project src/PersonalOpsCenter.Api
 dotnet run --project src/PersonalOpsCenter.Api
 ```
 
-Проверить health endpoint можно по адресу `/api/health` на URL, который напечатает `dotnet run`.
+API загрузит локальный `.env`; в Railway значения задаются как переменные окружения сервиса. Примеры запросов находятся в `src/PersonalOpsCenter.Api/PersonalOpsCenter.Api.http`. Health endpoint доступен по адресу `/api/health`, гостевой вход — `POST /api/auth/guest`.
 
-Запустить сборку и xUnit/integration tests:
+Запустить xUnit/integration tests:
 
 ```bash
 dotnet test PersonalOpsCenter.sln

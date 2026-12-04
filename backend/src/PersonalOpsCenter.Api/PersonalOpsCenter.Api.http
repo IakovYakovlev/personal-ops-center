@@ -1,0 +1,15 @@
+@baseUrl = http://localhost:5102
+
+### Create a guest session
+# VS Code + REST Client: select the POST request (including the method), then press Ctrl+Alt+R.
+# Do not select only the URL; without the POST method REST Client sends a GET request.
+POST {{baseUrl}}/api/auth/guest
+Accept: application/json
+
+# Expected response:
+# HTTP/1.1 200 OK
+# {
+#   "accessToken": "<JWT>",
+#   "tokenType": "Bearer",
+#   "expiresAt": "<UTC ISO-8601 timestamp>"
+# }
